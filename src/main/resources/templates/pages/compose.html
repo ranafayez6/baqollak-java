@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New post')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <main class="main">
+        <th:block th:with="pageTitle=${postForm.replyTo != null ? 'Reply' : (postForm.quoteOf != null ? 'Quote' : 'New post')}">
+            <header th:replace="~{fragments/layout :: pageHead(${pageTitle}, null, true)}"></header>
+        </th:block>
+
+        <div class="compose-context" th:if="${context != null}">
+            <article th:replace="~{fragments/post-card :: card(${context}, null, false)}"></article>
+        </div>
+
+        <div class="inline-composer compose-page">
+            <form th:replace="~{fragments/composer :: composer(${postForm}, false)}"></form>
+        </div>
+
+        <div class="compose-quote" th:if="${quoted != null}">
+            <p class="muted small">Quoting</p>
+            <div th:replace="~{fragments/post-card :: quote(${quoted})}"></div>
+        </div>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title th:text="${title} + ' · بقولك ايه'">بقولك ايه</title>
+    <meta name="theme-color" content="#7B5CFF">
+    <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script>
+        (function () {
+            try {
+                var p = localStorage.getItem('bk_theme') || 'auto';
+                var d = p === 'dark' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.dataset.theme = d ? 'dark' : 'light';
+            } catch (e) {
+            }
+        })();
+    </script>
+</head>
+<body>
+
+<aside class="side-nav" th:fragment="sidebar(active)">
+    <a th:href="@{/}" class="brand" aria-label="Home">
+        <img class="logo-mark" th:src="@{/images/logo.svg}" alt="">
+        <span class="wordmark" lang="ar">بقولك ايه</span>
+    </a>
+    <nav>
+        <a th:href="@{/}" class="nav-item" th:classappend="${active == 'home'} ? 'active'" aria-label="Home">
+            <svg th:replace="~{fragments/icons :: home}"></svg><span>Home</span>
+        </a>
+        <a th:href="@{/explore}" class="nav-item" th:classappend="${active == 'explore'} ? 'active'" aria-label="Explore">
+            <svg th:replace="~{fragments/icons :: search}"></svg><span>Explore</span>
+        </a>
+        <th:block th:if="${currentUser != null}">
+            <a th:href="@{/notifications}" class="nav-item" th:classappend="${active == 'notifications'} ? 'active'" aria-label="Notifications">
+                <svg th:replace="~{fragments/icons :: bell}"></svg>
+                <span class="badge" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">1</span>
+                <span>Notifications</span>
+            </a>
+            <a th:href="@{/bookmarks}" class="nav-item" th:classappend="${active == 'bookmarks'} ? 'active'" aria-label="Bookmarks">
+                <svg th:replace="~{fragments/icons :: bookmark}"></svg><span>Bookmarks</span>
+            </a>
+            <a th:href="@{/u/{n}(n=${currentUser.username})}" class="nav-item" th:classappend="${active == 'profile'} ? 'active'" aria-label="Profile">
+                <svg th:replace="~{fragments/icons :: user}"></svg><span>Profile</span>
+            </a>
+            <a th:href="@{/settings}" class="nav-item" th:classappend="${active == 'settings'} ? 'active'" aria-label="Settings">
+                <svg th:replace="~{fragments/icons :: settings}"></svg><span>Settings</span>
+            </a>
+        </th:block>
+    </nav>
+    <a th:if="${currentUser != null}" th:href="@{/compose}" class="btn btn-primary btn-big compose-btn">
+        <svg th:replace="~{fragments/icons :: pen}"></svg><span>Say something</span>
+    </a>
+    <a th:if="${currentUser == null}" th:href="@{/signup}" class="btn btn-primary btn-big">
+        <svg th:replace="~{fragments/icons :: sparkle}"></svg><span>Join now</span>
+    </a>
+    <details class="menu me-menu" th:if="${currentUser != null}">
+        <summary class="me-chip">
+            <span th:replace="~{fragments/avatar :: avatarStatic(${currentUser}, 'sm')}"></span>
+            <span class="me-names"><b th:text="${currentUser.name}">Name</b><small th:text="'@' + ${currentUser.username}">@user</small></span>
+            <svg th:replace="~{fragments/icons :: more}"></svg>
+        </summary>
+        <div class="popover up">
+            <a class="pop-item" th:href="@{/u/{n}(n=${currentUser.username})}"><svg th:replace="~{fragments/icons :: user}"></svg><span>Profile</span></a>
+            <a class="pop-item" th:href="@{/settings}"><svg th:replace="~{fragments/icons :: settings}"></svg><span>Settings</span></a>
+            <form th:action="@{/logout}" method="post">
+                <button class="pop-item danger" type="submit"><svg th:replace="~{fragments/icons :: logout}"></svg><span th:text="'Log out @' + ${currentUser.username}">Log out</span></button>
+            </form>
+        </div>
+    </details>
+</aside>
+
+<aside class="side-extra" th:fragment="extra">
+    <form class="search-box" th:action="@{/explore}" method="get">
+        <span><svg th:replace="~{fragments/icons :: search}"></svg></span>
+        <input name="q" type="search" placeholder="Search people or posts…" aria-label="Search">
+    </form>
+    <section class="card trends-card">
+        <h3><svg th:replace="~{fragments/icons :: sparkle}"></svg> What people are saying</h3>
+        <th:block th:if="${trends != null and !trends.isEmpty()}">
+            <a class="trend" th:each="t, s : ${trends}" th:href="@{/explore(q=${'#' + t.tag})}">
+                <small th:text="${s.count} + ' · Trending'">1 · Trending</small>
+                <b dir="auto" th:text="'#' + ${t.tag}">#tag</b>
+                <small th:text="${@fmt.plural(t.count, 'post')}">3 posts</small>
+            </a>
+        </th:block>
+        <p class="muted" th:if="${trends == null or trends.isEmpty()}">No trends yet — start one with a #hashtag</p>
+    </section>
+    <section class="card" th:if="${suggestions != null and !suggestions.isEmpty()}">
+        <h3><svg th:replace="~{fragments/icons :: userPlus}"></svg> Who to follow</h3>
+        <th:block th:each="u : ${suggestions}">
+            <div th:replace="~{fragments/user-row :: row(${u})}"></div>
+        </th:block>
+    </section>
+    <footer class="foot"><span lang="ar">بقولك ايه</span> · “Ba’ollak Eh” is Egyptian for “hey, listen…”</footer>
+</aside>
+
+<th:block th:fragment="bottom">
+    <nav class="bottom-nav">
+        <a th:href="@{/}" class="nav-item" aria-label="Home"><svg th:replace="~{fragments/icons :: home}"></svg></a>
+        <a th:href="@{/explore}" class="nav-item" aria-label="Explore"><svg th:replace="~{fragments/icons :: search}"></svg></a>
+        <th:block th:if="${currentUser != null}">
+            <a th:href="@{/notifications}" class="nav-item" aria-label="Notifications">
+                <svg th:replace="~{fragments/icons :: bell}"></svg>
+                <span class="badge" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">1</span>
+            </a>
+            <a th:href="@{/u/{n}(n=${currentUser.username})}" class="nav-item" aria-label="Profile"><svg th:replace="~{fragments/icons :: user}"></svg></a>
+        </th:block>
+    </nav>
+    <a th:if="${currentUser != null}" th:href="@{/compose}" class="fab" aria-label="Say something"><svg th:replace="~{fragments/icons :: pen}"></svg></a>
+    <div class="guest-bar" th:if="${currentUser == null}">
+        <span><img class="logo-mark" th:src="@{/images/logo.svg}" alt=""><b>You're browsing as a guest.</b> Join to post and interact.</span>
+        <span class="row"><a class="btn btn-ghost" th:href="@{/login}">Log in</a><a class="btn btn-lime" th:href="@{/signup}">Sign up</a></span>
+    </div>
+    <div id="toast-root" aria-live="polite">
+        <div class="toast ok" th:if="${success != null}" th:text="${success}">Saved</div>
+        <div class="toast err" th:if="${error != null}" th:text="${error}">Error</div>
+    </div>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+<header class="page-head" th:fragment="pageHead(title, subtitle, showBack)">
+    <a th:if="${showBack}" th:href="@{/}" class="icon-btn" data-back aria-label="Back"><svg th:replace="~{fragments/icons :: back}"></svg></a>
+    <div>
+        <h2 dir="auto" th:text="${title}">Title</h2>
+        <small th:if="${subtitle != null}" th:text="${subtitle}">subtitle</small>
+    </div>
+</header>
+
+</body>
+</html>

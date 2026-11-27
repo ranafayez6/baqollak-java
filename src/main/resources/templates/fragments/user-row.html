@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="row(u)" class="user-row" th:attr="data-href=@{/u/{n}(n=${u.username})}">
+    <a th:replace="~{fragments/avatar :: avatar(${u}, 'md')}"></a>
+    <div class="ur-names">
+        <a th:href="@{/u/{n}(n=${u.username})}"><b dir="auto" th:text="${u.name}">Name</b></a>
+        <th:block th:if="${u.verified}"><svg th:replace="~{fragments/icons :: verified}"></svg></th:block>
+        <small th:text="'@' + ${u.username}">@user</small>
+        <span class="chip" th:if="${currentUser != null and !u.isSameAs(currentUser) and @relationService.isFollowing(u, currentUser)}">Follows you</span>
+        <p dir="auto" th:if="${!#strings.isEmpty(u.bio)}" th:text="${u.bio}">Bio</p>
+    </div>
+    <div class="ur-btns">
+        <th:block th:replace="~{fragments/user-row :: followButton(${u}, 'btn-sm')}"></th:block>
+    </div>
+</div>
+
+<th:block th:fragment="followButton(u, size)">
+    <a th:if="${currentUser == null}" class="btn btn-ink" th:classappend="${size}" th:href="@{/login}">Follow</a>
+    <th:block th:if="${currentUser != null and !u.isSameAs(currentUser)}">
+        <form th:if="${@relationService.hasBlocked(currentUser, u)}" th:action="@{/u/{n}/unblock(n=${u.username})}" method="post" class="inline-form">
+            <button class="btn btn-danger" th:classappend="${size}" type="submit">Unblock</button>
+        </form>
+        <th:block th:unless="${@relationService.hasBlocked(currentUser, u)}">
+            <form th:if="${@relationService.isFollowing(currentUser, u)}" th:action="@{/u/{n}/unfollow(n=${u.username})}" method="post" class="inline-form">
+                <button class="btn btn-ghost following" th:classappend="${size}" type="submit"><span class="t1">Following</span><span class="t2">Unfollow</span></button>
+            </form>
+            <form th:unless="${@relationService.isFollowing(currentUser, u)}" th:action="@{/u/{n}/follow(n=${u.username})}" method="post" class="inline-form">
+                <button class="btn btn-ink" th:classappend="${size}" type="submit">Follow</button>
+            </form>
+        </th:block>
+    </th:block>
+</th:block>
+
+<th:block th:fragment="userMenuItems(u)">
+    <form th:if="${@relationService.isFollowing(u, currentUser)}" th:action="@{/u/{n}/remove-follower(n=${u.username})}" method="post"
+          th:attr="data-confirm='Remove @' + ${u.username} + ' from your followers? They won’t be notified.'">
+        <button class="pop-item" type="submit"><svg th:replace="~{fragments/icons :: userMinus}"></svg><span th:text="'Remove @' + ${u.username} + ' as follower'">Remove follower</span></button>
+    </form>
+    <form th:if="${@relationService.hasMuted(currentUser, u)}" th:action="@{/u/{n}/unmute(n=${u.username})}" method="post">
+        <button class="pop-item" type="submit"><svg th:replace="~{fragments/icons :: mute}"></svg><span th:text="'Unmute @' + ${u.username}">Unmute</span></button>
+    </form>
+    <form th:unless="${@relationService.hasMuted(currentUser, u)}" th:action="@{/u/{n}/mute(n=${u.username})}" method="post">
+        <button class="pop-item" type="submit"><svg th:replace="~{fragments/icons :: mute}"></svg><span th:text="'Mute @' + ${u.username}">Mute</span></button>
+    </form>
+    <form th:if="${@relationService.hasBlocked(currentUser, u)}" th:action="@{/u/{n}/unblock(n=${u.username})}" method="post">
+        <button class="pop-item" type="submit"><svg th:replace="~{fragments/icons :: block}"></svg><span th:text="'Unblock @' + ${u.username}">Unblock</span></button>
+    </form>
+    <form th:unless="${@relationService.hasBlocked(currentUser, u)}" th:action="@{/u/{n}/block(n=${u.username})}" method="post"
+          th:attr="data-confirm='Block @' + ${u.username} + '? They won’t be able to see your posts or follow you.'">
+        <button class="pop-item danger" type="submit"><svg th:replace="~{fragments/icons :: block}"></svg><span th:text="'Block @' + ${u.username}">Block</span></button>
+    </form>
+</th:block>
+
+</body>
+</html>

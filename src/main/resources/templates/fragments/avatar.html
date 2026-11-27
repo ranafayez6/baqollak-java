@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<a th:fragment="avatar(u, size)"
+   th:href="@{/u/{name}(name=${u.username})}"
+   th:aria-label="${u.name}"
+   class="av"
+   th:classappend="${'av-' + size + (u.usesDarkText() ? ' av-ink' : '')}"
+   th:style="${'--vibe:' + u.color}">
+    <img th:if="${u.avatarPath != null}" th:src="${u.avatarPath}" alt="">
+    <th:block th:if="${u.avatarPath == null}" th:text="${u.initial}">A</th:block>
+</a>
+
+<span th:fragment="avatarStatic(u, size)"
+      class="av"
+      th:classappend="${'av-' + size + (u.usesDarkText() ? ' av-ink' : '')}"
+      th:style="${'--vibe:' + u.color}">
+    <img th:if="${u.avatarPath != null}" th:src="${u.avatarPath}" alt="">
+    <th:block th:if="${u.avatarPath == null}" th:text="${u.initial}">A</th:block>
+</span>
+</body>
+</html>

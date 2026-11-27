@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<article th:fragment="card(view, repostedBy, pinned)" class="post"
+         th:id="'p' + ${view.post.id}"
+         th:style="${'--vibe:' + view.author.color}"
+         th:attr="data-href=@{/posts/{id}(id=${view.post.id})}">
+    <div class="post-ctx" th:if="${repostedBy != null}">
+        <svg th:replace="~{fragments/icons :: repost}"></svg>
+        <a th:href="@{/u/{n}(n=${repostedBy.username})}" th:text="${repostedBy.isSameAs(currentUser)} ? 'You' : ${repostedBy.name}">Name</a>&nbsp;reposted
+    </div>
+    <div class="post-ctx" th:if="${pinned}"><svg th:replace="~{fragments/icons :: pin}"></svg> Pinned</div>
+    <div class="post-grid">
+        <div class="post-av"><a th:replace="~{fragments/avatar :: avatar(${view.author}, 'md')}"></a></div>
+        <div class="post-body">
+            <header class="post-head">
+                <a class="pname" dir="auto" th:href="@{/u/{n}(n=${view.author.username})}" th:text="${view.author.name}">Name</a>
+                <th:block th:if="${view.author.verified}"><svg th:replace="~{fragments/icons :: verified}"></svg></th:block>
+                <span class="phandle" th:text="'@' + ${view.author.username}">@user</span>
+                <span class="dot">·</span>
+                <a class="ptime" th:href="@{/posts/{id}(id=${view.post.id})}" th:title="${@fmt.fullDate(view.post.createdAt)}" th:text="${@fmt.timeAgo(view.post.createdAt)}">1h</a>
+                <span class="aud-tag" th:if="${view.post.followersOnly}" title="Followers only"><svg th:replace="~{fragments/icons :: lock}"></svg></span>
+                <th:block th:replace="~{fragments/post-card :: menu(${view})}"></th:block>
+            </header>
+            <div class="reply-line" th:if="${view.post.reply}">
+                Replying to
+                <a th:if="${view.post.replyTo != null}" th:href="@{/u/{n}(n=${view.post.replyTo.author.username})}" th:text="'@' + ${view.post.replyTo.author.username}">@user</a>
+                <span th:if="${view.post.replyTo == null}">a deleted post</span>
+            </div>
+            <th:block th:replace="~{fragments/post-card :: content(${view})}"></th:block>
+            <th:block th:replace="~{fragments/post-card :: actions(${view})}"></th:block>
+        </div>
+    </div>
+</article>
+
+<article th:fragment="big(view)" class="post post-big" th:id="'p' + ${view.post.id}" th:style="${'--vibe:' + view.author.color}">
+    <div class="post-ctx" th:if="${view.pinned}"><svg th:replace="~{fragments/icons :: pin}"></svg> Pinned</div>
+    <div class="post-grid">
+        <div class="post-av"><a th:replace="~{fragments/avatar :: avatar(${view.author}, 'md')}"></a></div>
+        <div class="post-body">
+            <header class="post-head">
+                <a class="pname" dir="auto" th:href="@{/u/{n}(n=${view.author.username})}" th:text="${view.author.name}">Name</a>
+                <th:block th:if="${view.author.verified}"><svg th:replace="~{fragments/icons :: verified}"></svg></th:block>
+                <span class="phandle" th:text="'@' + ${view.author.username}">@user</span>
+                <th:block th:replace="~{fragments/post-card :: menu(${view})}"></th:block>
+            </header>
+            <div class="reply-line" th:if="${view.post.reply}">
+                Replying to
+                <a th:if="${view.post.replyTo != null}" th:href="@{/u/{n}(n=${view.post.replyTo.author.username})}" th:text="'@' + ${view.post.replyTo.author.username}">@user</a>
+                <span th:if="${view.post.replyTo == null}">a deleted post</span>
+            </div>
+        </div>
+    </div>
+    <th:block th:replace="~{fragments/post-card :: content(${view})}"></th:block>
+    <div class="post-time">
+        <span th:text="${@fmt.fullDate(view.post.createdAt)}">time</span>
+        <th:block th:if="${view.post.followersOnly}"> · <svg th:replace="~{fragments/icons :: lock}"></svg> Followers only</th:block>
+    </div>
+    <div class="post-stats">
+        <a th:href="@{/posts/{id}/reposts(id=${view.post.id})}"><b th:text="${@fmt.count(view.repostCount)}">0</b> <span th:text="${view.repostCount == 1} ? 'Repost' : 'Reposts'">Reposts</span></a>
+        <a th:href="@{/posts/{id}/quotes(id=${view.post.id})}"><b th:text="${@fmt.count(view.quoteCount)}">0</b> <span th:text="${view.quoteCount == 1} ? 'Quote' : 'Quotes'">Quotes</span></a>
+        <a th:href="@{/posts/{id}/likes(id=${view.post.id})}"><b th:text="${@fmt.count(view.likeCount)}">0</b> <span th:text="${view.likeCount == 1} ? 'Like' : 'Likes'">Likes</span></a>
+        <a th:href="@{/posts/{id}(id=${view.post.id})}"><b th:text="${@fmt.count(view.replyCount)}">0</b> <span th:text="${view.replyCount == 1} ? 'Reply' : 'Replies'">Replies</span></a>
+    </div>
+    <th:block th:replace="~{fragments/post-card :: actions(${view})}"></th:block>
+</article>
+
+<th:block th:fragment="content(view)">
+    <div class="post-text" dir="auto" th:if="${!#strings.isEmpty(view.post.text)}" th:utext="${@fmt.rich(view.post.text)}">Text</div>
+    <div class="post-img" th:if="${view.post.hasImage()}"><img th:src="${view.post.imagePath}" alt="Attached image" loading="lazy"></div>
+    <th:block th:if="${view.poll != null}"><div th:replace="~{fragments/post-card :: poll(${view.poll})}"></div></th:block>
+    <th:block th:if="${view.quoted != null}"><div th:replace="~{fragments/post-card :: quote(${view.quoted})}"></div></th:block>
+    <div class="quote-embed gone" th:if="${view.quoteUnavailable}"><svg th:replace="~{fragments/icons :: lock}"></svg> This post isn’t available to you</div>
+    <div class="quote-embed gone" th:if="${view.post.quoteDeleted}">This post was deleted 🫥</div>
+</th:block>
+
+<div th:fragment="quote(q)" class="quote-embed" th:style="${'--vibe:' + q.author.color}" th:attr="data-href=@{/posts/{id}(id=${q.post.id})}">
+    <div class="qe-head">
+        <span th:replace="~{fragments/avatar :: avatarStatic(${q.author}, 'xs')}"></span>
+        <b dir="auto" th:text="${q.author.name}">Name</b>
+        <span class="phandle" th:text="'@' + ${q.author.username}">@user</span>
+        <span class="dot">·</span>
+        <span th:text="${@fmt.timeAgo(q.post.createdAt)}">1h</span>
+    </div>
+    <div class="post-text" dir="auto" th:if="${!#strings.isEmpty(q.post.text)}" th:utext="${@fmt.rich(q.post.text)}">Text</div>
+    <div class="post-img sm" th:if="${q.post.hasImage()}"><img th:src="${q.post.imagePath}" alt="" loading="lazy"></div>
+</div>
+
+<div th:fragment="poll(pv)" class="poll">
+    <th:block th:each="o : ${pv.options}">
+        <div th:if="${pv.showResults}" class="poll-res" th:classappend="${o.mine} ? 'mine'">
+            <span class="bar" th:style="${'width:' + o.percent + '%'}"></span>
+            <span class="lbl" dir="auto"><th:block th:text="${o.text}">Option</th:block> <th:block th:if="${o.mine}"><svg th:replace="~{fragments/icons :: check}"></svg></th:block></span>
+            <b th:text="${o.percent} + '%'">0%</b>
+        </div>
+        <form th:unless="${pv.showResults}" th:action="@{/posts/{id}/vote(id=${pv.postId})}" method="post">
+            <input type="hidden" name="optionId" th:value="${o.id}">
+            <button class="poll-opt" type="submit" dir="auto" th:text="${o.text}">Option</button>
+        </form>
+    </th:block>
+    <small class="muted" th:text="${@fmt.plural(pv.totalVotes, 'vote')} + ' · ' + ${pv.timeLeft}">0 votes</small>
+</div>
+
+<footer th:fragment="actions(view)" class="post-actions">
+    <a class="act act-reply" aria-label="Reply"
+       th:href="${currentUser != null} ? @{/compose(replyTo=${view.post.id})} : @{/login}">
+        <svg th:replace="~{fragments/icons :: reply}"></svg><span th:if="${view.replyCount > 0}" th:text="${@fmt.count(view.replyCount)}">0</span>
+    </a>
+
+    <button th:if="${view.post.followersOnly}" class="act act-repost" disabled title="Followers-only posts can’t be reposted" aria-label="Repost">
+        <svg th:replace="~{fragments/icons :: repost}"></svg>
+    </button>
+    <a th:if="${!view.post.followersOnly and currentUser == null}" class="act act-repost" th:href="@{/login}" aria-label="Repost">
+        <svg th:replace="~{fragments/icons :: repost}"></svg><span th:if="${view.shareCount > 0}" th:text="${@fmt.count(view.shareCount)}">0</span>
+    </a>
+    <details th:if="${!view.post.followersOnly and currentUser != null}" class="menu">
+        <summary class="act act-repost" th:classappend="${view.reposted} ? 'on'" aria-label="Repost">
+            <svg th:replace="~{fragments/icons :: repost}"></svg><span th:if="${view.shareCount > 0}" th:text="${@fmt.count(view.shareCount)}">0</span>
+        </summary>
+        <div class="popover">
+            <form th:action="@{/posts/{id}/repost(id=${view.post.id})}" method="post">
+                <button class="pop-item" type="submit"><svg th:replace="~{fragments/icons :: repost}"></svg><span th:text="${view.reposted} ? 'Undo repost' : 'Repost'">Repost</span></button>
+            </form>
+            <a class="pop-item" th:href="@{/compose(quoteOf=${view.post.id})}"><svg th:replace="~{fragments/icons :: quote}"></svg><span>Quote</span></a>
+        </div>
+    </details>
+
+    <a th:if="${currentUser == null}" class="act act-like" th:href="@{/login}" aria-label="Like">
+        <svg th:replace="~{fragments/icons :: heart}"></svg><span th:if="${view.likeCount > 0}" th:text="${@fmt.count(view.likeCount)}">0</span>
+    </a>
+    <form th:if="${currentUser != null}" th:action="@{/posts/{id}/like(id=${view.post.id})}" method="post" class="inline-form">
+        <button class="act act-like" th:classappend="${view.liked} ? 'on'" type="submit" aria-label="Like" th:attr="aria-pressed=${view.liked}">
+            <th:block th:if="${view.liked}"><svg th:replace="~{fragments/icons :: heartFill}"></svg></th:block>
+            <th:block th:unless="${view.liked}"><svg th:replace="~{fragments/icons :: heart}"></svg></th:block>
+            <span th:if="${view.likeCount > 0}" th:text="${@fmt.count(view.likeCount)}">0</span>
+        </button>
+    </form>
+
+    <a th:if="${currentUser == null}" class="act act-bm" th:href="@{/login}" aria-label="Bookmark"><svg th:replace="~{fragments/icons :: bookmark}"></svg></a>
+    <form th:if="${currentUser != null}" th:action="@{/posts/{id}/bookmark(id=${view.post.id})}" method="post" class="inline-form">
+        <button class="act act-bm" th:classappend="${view.bookmarked} ? 'on'" type="submit" aria-label="Bookmark">
+            <th:block th:if="${view.bookmarked}"><svg th:replace="~{fragments/icons :: bookmarkFill}"></svg></th:block>
+            <th:block th:unless="${view.bookmarked}"><svg th:replace="~{fragments/icons :: bookmark}"></svg></th:block>
+        </button>
+    </form>
+
+    <button class="act act-share" type="button" aria-label="Share" th:attr="data-share=@{/posts/{id}(id=${view.post.id})}">
+        <svg th:replace="~{fragments/icons :: share}"></svg>
+    </button>
+</footer>
+
+<details th:fragment="menu(view)" class="menu post-menu" th:if="${currentUser != null}">
+    <summary class="act more" aria-label="More options"><svg th:replace="~{fragments/icons :: more}"></svg></summary>
+    <div class="popover">
+        <button class="pop-item" type="button" th:attr="data-copy=@{/posts/{id}(id=${view.post.id})}"><svg th:replace="~{fragments/icons :: link}"></svg><span>Copy link</span></button>
+        <th:block th:if="${view.mine}">
+            <form th:if="${!view.post.reply}" th:action="@{/posts/{id}/pin(id=${view.post.id})}" method="post">
+                <button class="pop-item" type="submit"><svg th:replace="~{fragments/icons :: pin}"></svg><span th:text="${view.pinned} ? 'Unpin from profile' : 'Pin to profile'">Pin</span></button>
+            </form>
+            <form th:action="@{/posts/{id}/delete(id=${view.post.id})}" method="post" data-confirm="Delete this post? This can’t be undone.">
+                <button class="pop-item danger" type="submit"><svg th:replace="~{fragments/icons :: trash}"></svg><span>Delete post</span></button>
+            </form>
+        </th:block>
+        <th:block th:unless="${view.mine}"><th:block th:replace="~{fragments/user-row :: userMenuItems(${view.author})}"></th:block></th:block>
+    </div>
+</details>
+
+</body>
+</html>

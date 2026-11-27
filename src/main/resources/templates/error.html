@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Oops')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: pageHead('Nothing here', null, true)}"></header>
+        <div class="empty big-empty">
+            <img class="logo-mark" th:src="@{/images/logo.svg}" alt="">
+            <h2 th:text="${status == 404} ? 'Page not found' : (${status == 403} ? 'Not allowed' : 'Something went wrong')">Error</h2>
+            <p th:text="${message != null and !#strings.isEmpty(message) and message != 'No message available'} ? ${message} : 'This page doesn’t exist.'">message</p>
+            <a class="btn btn-primary" th:href="@{/}">Back home</a>
+        </div>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

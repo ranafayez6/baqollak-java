@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Settings')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('settings')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: pageHead('Settings', ${currentUser.email}, false)}"></header>
+
+        <section class="card settings-card">
+            <h3><svg th:replace="~{fragments/icons :: user}"></svg> Profile</h3>
+            <form th:action="@{/settings/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data" class="stack">
+                <div class="av-edit">
+                    <span th:replace="~{fragments/avatar :: avatarStatic(${currentUser}, 'xl')}"></span>
+                    <div class="stack">
+                        <label class="btn btn-ghost btn-sm"><svg th:replace="~{fragments/icons :: image}"></svg> Change photo
+                            <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" hidden data-autosubmit>
+                        </label>
+                        <label class="check" th:if="${currentUser.avatarPath != null}">
+                            <input type="checkbox" th:field="*{removeAvatar}"> Remove photo
+                        </label>
+                    </div>
+                </div>
+                <label class="field"><span>Name</span>
+                    <input th:field="*{name}" maxlength="40" dir="auto">
+                    <small class="field-err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">error</small>
+                </label>
+                <label class="field"><span>Bio</span>
+                    <textarea th:field="*{bio}" maxlength="160" rows="3" dir="auto"></textarea>
+                    <small class="field-err" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}">error</small>
+                </label>
+                <div class="grid2">
+                    <label class="field"><span>Location</span><input th:field="*{location}" maxlength="40" dir="auto"></label>
+                    <label class="field"><span>Website</span><input th:field="*{website}" maxlength="100" placeholder="example.com"></label>
+                </div>
+                <fieldset class="field">
+                    <legend>Your vibe color</legend>
+                    <div class="swatches">
+                        <label class="sw" th:each="c : ${colors}" th:style="${'--c:' + c}">
+                            <input type="radio" th:field="*{color}" th:value="${c}" th:aria-label="${c}"><span></span>
+                        </label>
+                    </div>
+                </fieldset>
+                <button class="btn btn-primary" type="submit">Save</button>
+            </form>
+        </section>
+
+        <section class="card settings-card">
+            <h3><svg th:replace="~{fragments/icons :: sun}"></svg> Appearance</h3>
+            <div class="seg wide">
+                <button type="button" data-theme-set="light">Light</button>
+                <button type="button" data-theme-set="dark">Dark</button>
+                <button type="button" data-theme-set="auto">System</button>
+            </div>
+        </section>
+
+        <section class="card settings-card">
+            <h3><svg th:replace="~{fragments/icons :: mute}"></svg> Muted <small class="muted" th:text="'(' + ${mutedUsers.size()} + ')'">(0)</small></h3>
+            <p class="muted small">Their posts won’t show in your timeline. They won’t know.</p>
+            <div th:each="u : ${mutedUsers}" class="user-row" th:attr="data-href=@{/u/{n}(n=${u.username})}">
+                <a th:replace="~{fragments/avatar :: avatar(${u}, 'md')}"></a>
+                <div class="ur-names"><b dir="auto" th:text="${u.name}">Name</b><small th:text="'@' + ${u.username}">@user</small></div>
+                <form th:action="@{/u/{n}/unmute(n=${u.username})}" method="post" class="inline-form">
+                    <button class="btn btn-ghost btn-sm" type="submit">Unmute</button>
+                </form>
+            </div>
+            <p class="muted" th:if="${mutedUsers.isEmpty()}">Nobody</p>
+        </section>
+
+        <section class="card settings-card">
+            <h3><svg th:replace="~{fragments/icons :: block}"></svg> Blocked <small class="muted" th:text="'(' + ${blockedUsers.size()} + ')'">(0)</small></h3>
+            <p class="muted small">They can’t see your posts or follow you.</p>
+            <div th:each="u : ${blockedUsers}" class="user-row" th:attr="data-href=@{/u/{n}(n=${u.username})}">
+                <a th:replace="~{fragments/avatar :: avatar(${u}, 'md')}"></a>
+                <div class="ur-names"><b dir="auto" th:text="${u.name}">Name</b><small th:text="'@' + ${u.username}">@user</small></div>
+                <form th:action="@{/u/{n}/unblock(n=${u.username})}" method="post" class="inline-form">
+                    <button class="btn btn-danger btn-sm" type="submit">Unblock</button>
+                </form>
+            </div>
+            <p class="muted" th:if="${blockedUsers.isEmpty()}">Nobody</p>
+        </section>
+
+        <section class="card settings-card">
+            <h3><svg th:replace="~{fragments/icons :: logout}"></svg> Account</h3>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-danger" type="submit">Log out</button>
+            </form>
+        </section>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

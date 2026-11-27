@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${which == 'followers'} ? 'Followers' : 'Following')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: pageHead(${owner.name}, ${'@' + owner.username}, true)}"></header>
+        <div class="tabs" role="tablist">
+            <a role="tab" th:href="@{/u/{n}/followers(n=${owner.username})}" th:classappend="${which == 'followers'} ? 'on'">Followers</a>
+            <a role="tab" th:href="@{/u/{n}/following(n=${owner.username})}" th:classappend="${which == 'following'} ? 'on'">Following</a>
+        </div>
+        <div th:each="u : ${users}" class="user-row" th:attr="data-href=@{/u/{n}(n=${u.username})}">
+            <a th:replace="~{fragments/avatar :: avatar(${u}, 'md')}"></a>
+            <div class="ur-names">
+                <a th:href="@{/u/{n}(n=${u.username})}"><b dir="auto" th:text="${u.name}">Name</b></a>
+                <small th:text="'@' + ${u.username}">@user</small>
+                <p dir="auto" th:if="${!#strings.isEmpty(u.bio)}" th:text="${u.bio}">Bio</p>
+            </div>
+            <div class="ur-btns">
+                <form th:if="${isMine}" th:action="@{/u/{n}/remove-follower(n=${u.username})}" method="post" class="inline-form"
+                      th:attr="data-confirm='Remove @' + ${u.username} + ' from your followers? They won’t be notified.'">
+                    <button class="btn btn-ghost btn-sm" type="submit" title="Remove this follower"><svg th:replace="~{fragments/icons :: userMinus}"></svg> Remove</button>
+                </form>
+                <th:block th:replace="~{fragments/user-row :: followButton(${u}, 'btn-sm')}"></th:block>
+            </div>
+        </div>
+        <div class="empty" th:if="${users.isEmpty()}" th:text="${which == 'followers'} ? 'No followers yet' : 'Not following anyone yet'">empty</div>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

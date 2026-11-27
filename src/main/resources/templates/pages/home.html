@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('home')}"></aside>
+    <main class="main">
+        <header class="page-head home-head">
+            <a th:href="@{/}" class="mobile-brand" aria-label="Home"><img class="logo-mark" th:src="@{/images/logo.svg}" alt=""></a>
+            <h2 class="wordmark" lang="ar">بقولك ايه</h2>
+            <a th:if="${currentUser != null}" th:href="@{/u/{n}(n=${currentUser.username})}" class="mobile-me" aria-label="Your profile">
+                <span th:replace="~{fragments/avatar :: avatarStatic(${currentUser}, 'sm')}"></span>
+            </a>
+        </header>
+
+        <div class="ticker" th:if="${trends != null and !trends.isEmpty()}" aria-label="Trending">
+            <div class="ticker-track">
+                <th:block th:each="round : ${#numbers.sequence(1, 2)}">
+                    <th:block th:each="t : ${trends}">
+                        <a dir="auto" th:href="@{/explore(q=${'#' + t.tag})}" th:text="'#' + ${t.tag}">#tag</a><span>✦</span>
+                    </th:block>
+                </th:block>
+            </div>
+        </div>
+
+        <div class="tabs" role="tablist" th:if="${currentUser != null}">
+            <a role="tab" th:href="@{/}" th:classappend="${tab == 'all'} ? 'on'">For you</a>
+            <a role="tab" th:href="@{/(tab='following')}" th:classappend="${tab == 'following'} ? 'on'">Following</a>
+        </div>
+
+        <div class="inline-composer" th:if="${currentUser != null}">
+            <form th:replace="~{fragments/composer :: composer(${postForm}, false)}"></form>
+        </div>
+
+        <div class="feed">
+            <th:block th:each="item : ${items}">
+                <article th:replace="~{fragments/post-card :: card(${item.view}, ${item.repostedBy}, ${item.pinned})}"></article>
+            </th:block>
+            <div class="empty" th:if="${items.isEmpty() and tab == 'following'}">
+                Not following anyone yet? Head to <a th:href="@{/explore}">Explore</a> and find your people 👀
+            </div>
+            <div class="empty" th:if="${items.isEmpty() and tab != 'following'}">It’s quiet here… be the first to say something ✨</div>
+        </div>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

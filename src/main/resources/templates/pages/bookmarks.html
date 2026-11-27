@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bookmarks')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('bookmarks')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: pageHead('Bookmarks', 'Only you can see these', false)}"></header>
+        <th:block th:each="p : ${posts}">
+            <article th:replace="~{fragments/post-card :: card(${p}, null, false)}"></article>
+        </th:block>
+        <div class="empty" th:if="${posts.isEmpty()}">Save posts with the bookmark button and they’ll show up here 📌</div>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

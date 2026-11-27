@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Post')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: pageHead('Post', null, true)}"></header>
+
+        <div class="empty" th:if="${hiddenReason != null}">
+            <svg th:replace="~{fragments/icons :: lock}"></svg><br>
+            <span th:text="${hiddenReason}">reason</span>
+        </div>
+
+        <th:block th:if="${hiddenReason == null}">
+            <div class="quote-embed gone" th:if="${view.post.parentDeleted}">The original post was deleted 🫥</div>
+            <th:block th:each="t : ${thread}">
+                <article th:replace="~{fragments/post-card :: card(${t}, null, false)}"></article>
+            </th:block>
+
+            <article th:replace="~{fragments/post-card :: big(${view})}"></article>
+
+            <div class="tabs" role="tablist">
+                <a role="tab" th:href="@{/posts/{id}(id=${view.post.id})}" th:classappend="${tab == 'replies'} ? 'on'">Replies</a>
+                <a role="tab" th:href="@{/posts/{id}/quotes(id=${view.post.id})}" th:classappend="${tab == 'quotes'} ? 'on'">Quotes</a>
+                <a role="tab" th:href="@{/posts/{id}/reposts(id=${view.post.id})}" th:classappend="${tab == 'reposts'} ? 'on'">Reposts</a>
+                <a role="tab" th:href="@{/posts/{id}/likes(id=${view.post.id})}" th:classappend="${tab == 'likes'} ? 'on'">Likes</a>
+            </div>
+
+            <div class="inline-composer reply-composer" th:if="${currentUser != null and tab == 'replies'}">
+                <form th:replace="~{fragments/composer :: composer(${postForm}, true)}"></form>
+            </div>
+
+            <th:block th:if="${posts != null}">
+                <th:block th:each="p : ${posts}">
+                    <article th:replace="~{fragments/post-card :: card(${p}, null, false)}"></article>
+                </th:block>
+                <div class="empty" th:if="${posts.isEmpty()}" th:text="${tab == 'quotes'} ? 'No quotes yet' : 'No replies yet — be the first 💬'">empty</div>
+            </th:block>
+            <th:block th:if="${users != null}">
+                <th:block th:each="u : ${users}">
+                    <div th:replace="~{fragments/user-row :: row(${u})}"></div>
+                </th:block>
+                <div class="empty" th:if="${users.isEmpty()}" th:text="${tab == 'likes'} ? 'No likes yet' : 'No reposts yet'">empty</div>
+            </th:block>
+        </th:block>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

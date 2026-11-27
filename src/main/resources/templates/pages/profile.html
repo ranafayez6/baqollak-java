@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${owner.name})}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${isMe} ? 'profile' : '')}"></aside>
+    <main class="main">
+        <th:block th:with="postsLabel=${@fmt.plural(postCount, 'post')}">
+            <header th:replace="~{fragments/layout :: pageHead(${owner.name}, ${postsLabel}, true)}"></header>
+        </th:block>
+
+        <section class="profile" th:style="${'--vibe:' + owner.color}">
+            <div class="banner"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+            <div class="profile-top">
+                <span th:replace="~{fragments/avatar :: avatarStatic(${owner}, 'xl')}"></span>
+                <div class="row">
+                    <a th:if="${isMe}" class="btn btn-ghost" th:href="@{/settings}"><svg th:replace="~{fragments/icons :: pen}"></svg> Edit profile</a>
+                    <th:block th:if="${currentUser != null and !isMe}">
+                        <details class="menu">
+                            <summary class="icon-btn bordered" aria-label="More options"><svg th:replace="~{fragments/icons :: more}"></svg></summary>
+                            <div class="popover right">
+                                <th:block th:replace="~{fragments/user-row :: userMenuItems(${owner})}"></th:block>
+                            </div>
+                        </details>
+                        <th:block th:if="${!blockedMe}"><th:block th:replace="~{fragments/user-row :: followButton(${owner}, '')}"></th:block></th:block>
+                    </th:block>
+                    <a th:if="${currentUser == null}" class="btn btn-ink" th:href="@{/login}">Follow</a>
+                </div>
+            </div>
+            <h1 class="pname-big" dir="auto">
+                <th:block th:text="${owner.name}">Name</th:block>
+                <th:block th:if="${owner.verified}"><svg th:replace="~{fragments/icons :: verified}"></svg></th:block>
+            </h1>
+            <div class="phandle">
+                <th:block th:text="'@' + ${owner.username}">@user</th:block>
+                <span class="chip" th:if="${followsMe}">Follows you</span>
+                <span class="chip warn" th:if="${muted}">Muted</span>
+            </div>
+            <p class="bio" dir="auto" th:if="${!#strings.isEmpty(owner.bio)}" th:utext="${@fmt.rich(owner.bio)}">Bio</p>
+            <div class="meta">
+                <span dir="auto" th:if="${!#strings.isEmpty(owner.location)}"><svg th:replace="~{fragments/icons :: location}"></svg><th:block th:text="${owner.location}">Place</th:block></span>
+                <a th:if="${owner.websiteUrl != null}" th:href="${owner.websiteUrl}" target="_blank" rel="noopener noreferrer"><svg th:replace="~{fragments/icons :: link}"></svg><th:block th:text="${owner.website}">site</th:block></a>
+                <span><svg th:replace="~{fragments/icons :: calendar}"></svg><th:block th:text="'Joined ' + ${@fmt.monthYear(owner.createdAt)}">Joined</th:block></span>
+            </div>
+            <div class="counts">
+                <a th:href="@{/u/{n}/following(n=${owner.username})}"><b th:text="${@fmt.count(followingCount)}">0</b> Following</a>
+                <a th:href="@{/u/{n}/followers(n=${owner.username})}"><b th:text="${@fmt.count(followerCount)}">0</b> <th:block th:text="${followerCount == 1} ? 'Follower' : 'Followers'">Followers</th:block></a>
+            </div>
+        </section>
+
+        <div class="empty" th:if="${blockedMe}">
+            <svg th:replace="~{fragments/icons :: block}"></svg><br>
+            <span th:text="'@' + ${owner.username} + ' blocked you. You can’t see their posts.'">blocked</span>
+        </div>
+        <div class="empty" th:if="${iBlocked and !blockedMe}">
+            <svg th:replace="~{fragments/icons :: block}"></svg><br>
+            <span th:text="'You blocked @' + ${owner.username} + '.'">blocked</span><br>
+            <small>Unblock to see their posts.</small>
+        </div>
+
+        <th:block th:if="${items != null}">
+            <div class="tabs" role="tablist">
+                <a role="tab" th:href="@{/u/{n}(n=${owner.username})}" th:classappend="${tab == 'posts'} ? 'on'">Posts</a>
+                <a role="tab" th:href="@{/u/{n}(n=${owner.username}, tab='replies')}" th:classappend="${tab == 'replies'} ? 'on'">Replies</a>
+                <a role="tab" th:href="@{/u/{n}(n=${owner.username}, tab='media')}" th:classappend="${tab == 'media'} ? 'on'">Media</a>
+                <a role="tab" th:href="@{/u/{n}(n=${owner.username}, tab='likes')}" th:classappend="${tab == 'likes'} ? 'on'">Likes</a>
+            </div>
+            <div class="media-grid" th:if="${tab == 'media' and !items.isEmpty()}">
+                <a th:each="item : ${items}" th:href="@{/posts/{id}(id=${item.view.post.id})}"><img th:src="${item.view.post.imagePath}" alt="" loading="lazy"></a>
+            </div>
+            <th:block th:if="${tab != 'media'}">
+                <th:block th:each="item : ${items}">
+                    <article th:replace="~{fragments/post-card :: card(${item.view}, ${item.repostedBy}, ${item.pinned})}"></article>
+                </th:block>
+            </th:block>
+            <div class="empty" th:if="${items.isEmpty()}" th:text="${isMe} ? 'Nothing here yet ✨' : 'Nothing to see here yet'">empty</div>
+        </th:block>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

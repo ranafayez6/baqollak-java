@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Explore')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('explore')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: pageHead('Explore', null, false)}"></header>
+
+        <form class="search-box big" th:action="@{/explore}" method="get">
+            <span><svg th:replace="~{fragments/icons :: search}"></svg></span>
+            <input name="q" type="search" th:value="${q}" placeholder="Search #hashtags, @people or anything…" aria-label="Search">
+        </form>
+
+        <th:block th:if="${q.isEmpty()}">
+            <section class="explore-trends" th:if="${!topTrends.isEmpty()}">
+                <a th:each="x, s : ${topTrends}" class="trend-tile" th:classappend="'tt' + ${s.index % 5}" th:href="@{/explore(q=${'#' + x.tag})}">
+                    <small th:text="${s.count}">1</small>
+                    <b dir="auto" th:text="'#' + ${x.tag}">#tag</b>
+                    <span th:text="${@fmt.plural(x.count, 'post')}">3 posts</span>
+                </a>
+            </section>
+            <h3 class="section-title">People on <span lang="ar">بقولك ايه</span></h3>
+            <th:block th:each="u : ${people}">
+                <div th:replace="~{fragments/user-row :: row(${u})}"></div>
+            </th:block>
+            <div class="empty" th:if="${people.isEmpty()}">No one else yet — invite your friends!</div>
+        </th:block>
+
+        <th:block th:unless="${q.isEmpty()}">
+            <div class="tabs" role="tablist">
+                <a role="tab" th:href="@{/explore(q=${q})}" th:classappend="${t == 'posts'} ? 'on'" th:text="'Posts (' + ${posts.size()} + ')'">Posts</a>
+                <a role="tab" th:href="@{/explore(q=${q}, t='people')}" th:classappend="${t == 'people'} ? 'on'" th:text="'People (' + ${people.size()} + ')'">People</a>
+            </div>
+            <th:block th:if="${t == 'posts'}">
+                <th:block th:each="p : ${posts}">
+                    <article th:replace="~{fragments/post-card :: card(${p}, null, false)}"></article>
+                </th:block>
+                <div class="empty" th:if="${posts.isEmpty()}" th:text="'No posts with “' + ${q} + '”'">empty</div>
+            </th:block>
+            <th:block th:if="${t == 'people'}">
+                <th:block th:each="u : ${people}">
+                    <div th:replace="~{fragments/user-row :: row(${u})}"></div>
+                </th:block>
+                <div class="empty" th:if="${people.isEmpty()}">Nobody by that name</div>
+            </th:block>
+        </th:block>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

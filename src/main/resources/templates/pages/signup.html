@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
+<body>
+<div class="auth">
+    <section class="auth-hero">
+        <div class="hero-logo"><img class="logo-mark" th:src="@{/images/logo.svg}" alt=""></div>
+        <h1 class="wordmark big" lang="ar">بقولك ايه</h1>
+        <p class="hero-sub">ba’ollak eh — <i>“hey, listen…”</i></p>
+        <p class="hero-line">Say what’s on your mind… <mark>in 280 characters</mark></p>
+    </section>
+    <section class="auth-card card">
+        <div class="seg">
+            <a th:href="@{/login}">Log in</a>
+            <a th:href="@{/signup}" class="on">Sign up</a>
+        </div>
+        <form th:action="@{/signup}" th:object="${form}" method="post" class="stack" novalidate>
+            <label class="field"><span>Name</span>
+                <input th:field="*{name}" maxlength="40" autocomplete="name" placeholder="e.g. Nour" dir="auto">
+                <small class="field-err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">error</small>
+            </label>
+            <label class="field"><span>Username</span>
+                <span class="prefix"><b>@</b><input th:field="*{username}" maxlength="15" autocomplete="username" placeholder="nour_draws"></span>
+                <small class="field-err" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">error</small>
+            </label>
+            <label class="field"><span>Email</span>
+                <input th:field="*{email}" type="email" autocomplete="email" placeholder="you@example.com">
+                <small class="field-err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">error</small>
+            </label>
+            <label class="field"><span>Password</span>
+                <input th:field="*{password}" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+                <small class="field-err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">error</small>
+            </label>
+            <p class="form-err" role="alert" th:if="${formError != null}" th:text="${formError}">error</p>
+            <button class="btn btn-primary btn-big" type="submit">Let’s go</button>
+        </form>
+    </section>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

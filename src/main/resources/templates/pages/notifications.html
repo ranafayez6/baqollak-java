@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('notifications')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: pageHead('Notifications', null, false)}"></header>
+        <div th:each="n : ${notifications}" class="notif" th:classappend="${n.read} ? '' : 'unread'" th:attr="data-href=${n.link}">
+            <span class="n-ico" th:classappend="${n.type.cssClass()}">
+                <th:block th:switch="${n.type.name()}">
+                    <th:block th:case="'LIKE'"><svg th:replace="~{fragments/icons :: heartFill}"></svg></th:block>
+                    <th:block th:case="'REPOST'"><svg th:replace="~{fragments/icons :: repost}"></svg></th:block>
+                    <th:block th:case="'REPLY'"><svg th:replace="~{fragments/icons :: reply}"></svg></th:block>
+                    <th:block th:case="'QUOTE'"><svg th:replace="~{fragments/icons :: quote}"></svg></th:block>
+                    <th:block th:case="'FOLLOW'"><svg th:replace="~{fragments/icons :: userPlus}"></svg></th:block>
+                    <th:block th:case="*"><svg th:replace="~{fragments/icons :: at}"></svg></th:block>
+                </th:block>
+            </span>
+            <div>
+                <a th:replace="~{fragments/avatar :: avatar(${n.actor}, 'sm')}"></a>
+                <p>
+                    <a th:href="@{/u/{u}(u=${n.actor.username})}"><b dir="auto" th:text="${n.actor.name}">Name</b></a>
+                    <th:block th:text="${n.message}">liked your post</th:block>
+                    <small class="muted" th:text="'· ' + ${@fmt.timeAgo(n.createdAt)}">· 1h</small>
+                </p>
+                <p class="muted clamp" dir="auto" th:if="${n.post != null and !#strings.isEmpty(n.post.text)}" th:text="${n.post.text}">post text</p>
+            </div>
+        </div>
+        <div class="empty" th:if="${notifications.isEmpty()}">All quiet… post something and the people will come 🌱</div>
+    </main>
+    <aside th:replace="~{fragments/layout :: extra}"></aside>
+</div>
+<th:block th:replace="~{fragments/layout :: bottom}"></th:block>
+</body>
+</html>

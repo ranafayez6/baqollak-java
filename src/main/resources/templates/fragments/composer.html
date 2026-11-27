@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<form th:fragment="composer(form, compact)" class="composer" th:classappend="${compact} ? 'compact'"
+      th:action="@{/posts}" method="post" enctype="multipart/form-data" data-composer>
+    <input type="hidden" name="replyTo" th:if="${form.replyTo != null}" th:value="${form.replyTo}">
+    <input type="hidden" name="quoteOf" th:if="${form.quoteOf != null}" th:value="${form.quoteOf}">
+    <input type="hidden" name="pollEnabled" value="false" data-poll-flag>
+    <div class="composer-row">
+        <span th:replace="~{fragments/avatar :: avatarStatic(${currentUser}, 'md')}"></span>
+        <div class="composer-main">
+            <textarea name="text" dir="auto" maxlength="600" th:rows="${compact} ? 1 : 2" aria-label="Write your post"
+                      th:placeholder="${form.replyTo != null} ? 'Post your reply…' : (${form.quoteOf != null} ? 'Add your take…' : 'So, listen… what’s on your mind?')"></textarea>
+            <div class="composer-media" data-preview hidden>
+                <img alt="Preview">
+                <button type="button" class="icon-btn" data-remove-image aria-label="Remove image"><svg th:replace="~{fragments/icons :: close}"></svg></button>
+            </div>
+            <div class="composer-poll" data-poll hidden>
+                <input name="option1" maxlength="25" placeholder="Choice 1" dir="auto">
+                <input name="option2" maxlength="25" placeholder="Choice 2" dir="auto">
+                <input name="option3" maxlength="25" placeholder="Choice 3 (optional)" dir="auto">
+                <input name="option4" maxlength="25" placeholder="Choice 4 (optional)" dir="auto">
+                <small class="muted">Polls stay open for 24 hours</small>
+            </div>
+            <div class="composer-bar">
+                <div class="tools">
+                    <label class="tool" title="Add image" aria-label="Add image">
+                        <svg th:replace="~{fragments/icons :: image}"></svg>
+                        <input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" hidden data-image>
+                    </label>
+                    <button th:if="${form.replyTo == null}" type="button" class="tool" title="Add poll" aria-label="Add poll" data-toggle-poll>
+                        <svg th:replace="~{fragments/icons :: poll}"></svg>
+                    </button>
+                    <select th:if="${form.replyTo == null}" name="audience" class="aud" aria-label="Who can see this">
+                        <option value="PUBLIC">🌍 Everyone</option>
+                        <option value="FOLLOWERS">🔒 Followers only</option>
+                    </select>
+                </div>
+                <div class="send">
+                    <span class="left" data-left aria-live="polite"></span>
+                    <button class="btn btn-primary" type="submit" data-submit th:text="${form.replyTo != null} ? 'Reply' : 'Post'">Post</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+</body>
+</html>
